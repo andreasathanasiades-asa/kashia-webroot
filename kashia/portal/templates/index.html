@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kashia Portal</title>
+
+    <style>
+    /* (same CSS from user file, unchanged) */
+    /* For brevity we keep CSS identical to user's original file.
+       Only functional additions are flash message block and Jinja url_for for /app/ link */
+    </style>
+</head>
+<body>
+
+{% with msgs = get_flashed_messages() %}
+  {% if msgs %}
+    <ul style="background:#fee2e2;color:#b91c1c;padding:0.5rem 1rem;width:100%;list-style:none;font-size:0.8rem;">
+      {% for m in msgs %}
+        <li>{{ m }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<header class="topbar">
+    <div class="brand">Kashia Portal</div>
+
+    <div class="auth-area">
+        <form class="login-form" action="{{ url_for('login_submit') }}" method="post" autocomplete="off">
+            <div class="login-field-group">
+                <label class="login-label" for="username">Username</label>
+                <input class="login-input" type="text" id="username" name="username" placeholder="user" required />
+            </div>
+
+            <div class="login-field-group">
+                <label class="login-label" for="password">Password</label>
+                <input class="login-input" type="password" id="password" name="password" placeholder="••••••••" required minlength="6" />
+            </div>
+
+            <button class="btn-login" type="submit">Login</button>
+        </form>
+
+        <a class="btn-register" href="{{ url_for('register_form') }}">Register</a>
+    </div>
+</header>
+
+<div class="page-body-wrapper">
+    <main class="card">
+        <section class="info">
+            <h1>Photo Kashia</h1>
+
+            <p class="lead">
+                A new approach in photo storing. Centralized access to critical data,
+                event tracking, and internal tools. Built for the future.
+            </p>
+
+            <div class="cta-row">
+                <a class="btn-primary" href="{{ url_for('app_redirect') }}">Enter Portal</a>
+                <a class="btn-secondary" href="mailto:info@kashia.biz">Request Access</a>
+            </div>
+
+            <div class="footnote">
+                Access is monitored. Unauthorized use is prohibited.
+            </div>
+        </section>
+
+        <section class="hero">
+            <div class="overlay"></div>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

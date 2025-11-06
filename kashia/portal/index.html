@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kashia Portal</title>
+
+    <style>
+        /* Reset-ish */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            color: #111;
+            background-color: #f9fafb;
+            line-height: 1.4;
+            min-height: 100vh;
+
+            /* updated layout: page now has header at top and content centered */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =======================
+           NEW: Top Navigation Bar
+           ======================= */
+        .topbar {
+            width: 100%;
+            background-color: #111827; /* near-black slate */
+            color: #fff;
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .brand {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        /* auth area holds login form + register button */
+        .auth-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 0.75rem;
+            margin-left: auto;
+        }
+
+        .login-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .login-field-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .login-label {
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: #d1d5db;
+            line-height: 1.2;
+        }
+
+        .login-input {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            color: #fff;
+            border-radius: 0.4rem;
+            padding: 0.4rem 0.5rem;
+            font-size: 0.8rem;
+            min-width: 8rem;
+        }
+
+        .login-input::placeholder {
+            color: #6b7280;
+        }
+
+        .btn-login {
+            background-color: #10b981; /* emerald-ish */
+            color: #000;
+            border: 0;
+            border-radius: 0.4rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .btn-register {
+            background-color: transparent;
+            color: #fff;
+            border: 1px solid #4b5563;
+            border-radius: 0.4rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-register:active {
+            transform: scale(0.98);
+        }
+
+        /* card container stays centered */
+        .page-body-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .card {
+            background: #fff;
+            max-width: 900px;
+            width: 100%;
+            border-radius: 1rem;
+            box-shadow:
+                0 20px 40px rgba(0,0,0,0.08),
+                0 2px 4px rgba(0,0,0,0.06);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .hero {
+            position: relative;
+            min-height: 300px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* You can swap this URL with any “nice photograph” you prefer */
+        .hero {
+            background-image: url("static/hero.jpg");
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, rgba(0,0,0,0.4) 70%);
+        }
+
+        .info {
+            padding: 2rem 2rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: linear-gradient(to bottom right, #ffffff 0%, #f8fafc 60%);
+        }
+
+        h1 {
+            font-size: clamp(1.4rem, 1vw + 1rem, 1.8rem);
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.75rem;
+        }
+
+        p.lead {
+            color: #4b5563;
+            font-size: 0.975rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .cta-row {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background-color: #111827;
+            color: white;
+            border: 0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            line-height: 1.2;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #111827;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            line-height: 1.2;
+        }
+
+        .footnote {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 700px) {
+            .card {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                min-height: 200px;
+                order: -1;
+            }
+
+            /* stack login form nicely on small screens */
+            .auth-area {
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+            }
+
+            .login-form {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .login-field-group {
+                flex: 1 1 45%;
+                min-width: 120px;
+            }
+
+            .btn-login {
+                flex: 0 0 auto;
+            }
+
+            .btn-register {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+{% with msgs = get_flashed_messages() %}
+  {% if msgs %}
+    <ul style="background:#fee2e2;color:#b91c1c;padding:0.5rem 1rem;width:100%;list-style:none;font-size:0.8rem;">
+      {% for m in msgs %}
+        <li>{{ m }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+    <!-- =======================
+         NEW: Top Bar w/ Login
+         ======================= -->
+    <header class="topbar">
+        <div class="brand">
+            Kashia Portal
+        </div>
+
+        <div class="auth-area">
+            <!-- Login form -->
+            <form class="login-form" action="/login" method="post">
+                <div class="login-field-group">
+                    <label class="login-label" for="username">Username</label>
+                    <input
+                        class="login-input"
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="user"
+                        autocomplete="username"
+                        required
+                    />
+                </div>
+
+                <div class="login-field-group">
+                    <label class="login-label" for="password">Password</label>
+                    <input
+                        class="login-input"
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="••••••••"
+			minlength="6"
+                        autocomplete="current-password"
+                        required
+                    />
+                </div>
+
+                <button class="btn-login" type="submit">Login</button>
+            </form>
+
+            <!-- Register button -->
+            <a class="btn-register" href="/register">Register</a>
+        </div>
+    </header>
+
+    <div class="page-body-wrapper">
+        <main class="card">
+            <section class="info">
+                <h1>Photo Kashia</h1>
+
+                <p class="lead">
+                    A new approach in photo storing. Centralized access to critical data, event tracking,
+                    and internal tools. Built for the future.
+                </p>
+
+                <div class="cta-row">
+		    <a class="btn-primary" href="{{ url_for('dashboard') }}">Enter Portal</a>
+                    <a class="btn-secondary" href="mailto:info@kashia.biz">Request Access</a>
+                </div>
+
+                <div class="footnote">
+                    Access is monitored. Unauthorized use is prohibited.
+                </div>
+            </section>
+
+            <section class="hero">
+                <div class="overlay"></div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

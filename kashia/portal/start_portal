@@ -1,0 +1,10 @@
+
+export DB_HOST=127.0.0.1
+export DB_PORT=5432
+export DB_NAME=kashia
+export DB_USER=pi
+export DB_PASSWORD="your_postgres_pw"
+export FLASK_SECRET_KEY="something-long-and-random"
+
+python3 portal_server.py
+

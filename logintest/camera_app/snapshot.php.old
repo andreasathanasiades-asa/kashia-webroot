@@ -1,0 +1,74 @@
+<?php
+// snapshot.php — take a single photo into the folder currently viewed in index.php
+// Returns JSON: { success: true, file: "<filename>" }  (filename only, no path)
+
+ini_set('display_errors','0');
+ini_set('log_errors','1');
+ini_set('error_log','/var/log/php-snapshot.log');
+header('Content-Type: application/json; charset=utf-8');
+
+// Adjust if your project lives elsewhere
+$projectPath = '/home/pi/dev/mycamera_project';
+$configFile  = $projectPath . '/mycamera.config';
+
+// Load config (for photo_path and snapshot_prefix)
+if (!is_file($configFile)) {
+  echo json_encode(["success"=>false,"error"=>"Missing config file"]); exit;
+}
+$cfg = parse_ini_file($configFile, true);
+if (!$cfg || empty($cfg['CameraSettings']['photo_path'])) {
+  echo json_encode(["success"=>false,"error"=>"Invalid config"]); exit;
+}
+$photoPath = rtrim($cfg['CameraSettings']['photo_path'], '/');
+$snapPrefix = trim(($cfg['CameraSettings']['snapshot_prefix'] ?? 'SNAP'));
+
+// Folder currently viewed (from index.php JS)
+$folder = $_GET['folder'] ?? '';
+$folder = ltrim($folder, '/');                  // normalize
+$folder = str_replace('..', '', $folder);       // basic traversal guard
+
+// Resolve destination directory
+$destDir = $photoPath;
+if ($folder !== '') {
+  $candidate = realpath($photoPath . '/' . $folder);
+  if ($candidate && strpos($candidate, $photoPath) === 0 && is_dir($candidate)) {
+    $destDir = $candidate;
+  }
+}
+// Make sure destination directory exists & is writable
+if (!is_dir($destDir)) { @mkdir($destDir, 0775, true); }
+if (!is_dir($destDir) || !is_writable($destDir)) {
+  echo json_encode(["success"=>false,"error"=>"Destination not writable: $destDir"]); exit;
+}
+
+// Compose filename (prefix_YYYYMMDD_HHMMSS.jpg)
+$ts = date('Ymd_His');
+$prefix = preg_replace('/\s+/', '_', $snapPrefix ?: 'SNAP'); // avoid spaces
+$filename = $prefix . '_' . $ts . '.jpg';
+$outputPath = $destDir . '/' . $filename;
+
+// Call the dedicated one-shot helper (blocks until done)
+$python = '/usr/bin/python3';
+if (!is_file($python)) { $python = '/usr/bin/env python3'; }
+$cmd = sprintf(
+  'cd %s && %s %s %s 2>&1',
+  escapeshellarg($projectPath),
+  $python,
+  escapeshellarg($projectPath . '/take_snapshot.py'),
+  escapeshellarg($outputPath)
+);
+
+$out = [];
+$rc  = 0;
+exec($cmd, $out, $rc);
+
+// Verify the file actually exists
+if (!is_file($outputPath)) {
+  $msg = "Snapshot failed";
+  if ($rc !== 0) { $msg .= " (rc=$rc)"; }
+  if (!empty($out)) { $msg .= ": " . implode(" | ", array_slice($out, -3)); }
+  echo json_encode(["success"=>false,"error"=>$msg]); exit;
+}
+
+// Success: return just the filename (index.php prepends the current folder)
+echo json_encode(["success"=>true,"file"=>$filename]);

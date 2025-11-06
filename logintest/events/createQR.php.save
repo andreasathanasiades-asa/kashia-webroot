@@ -1,0 +1,41 @@
+<?php
+// Return JSON always
+header('Content-Type: application/json');
+
+// Allow only POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(["error" => "Method not allowed"]);
+    exit;
+}
+
+// Read JSON body
+$raw = file_get_contents("php://input");
+$data = json_decode($raw, true);
+
+if (!isset($data['text']) || trim($data['text']) === '') {
+    http_response_code(400);
+    echo json_encode(["error" => "No text provided"]);
+    exit;
+}
+
+$text = $data['text'];
+
+// include QR library
+require_once __DIR__ . '/../qr_lib/phpqrcode.php';
+
+// Generate QR to memory (not file)
+// We'll capture the PNG output that QRcode::png normally sends directly to the browser
+ob_start();
+QRcode::png($text, null, QR_ECLEVEL_L, 4); // L = low error correction, size 4; you can tweak
+$pngData = ob_get_contents();
+ob_end_clean();
+
+// Base64 encode
+$base64 = base64_encode($pngData);
+
+// Send JSON back
+echo json_encode([
+    "qr_code" => $base64
+]);
+

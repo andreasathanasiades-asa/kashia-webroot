@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kashia Event Portal</title>
+    <script>
+        async function createQR() {
+            const text = prompt("Enter website URL for QR code:");
+            if (!text) return;
+
+            // IMPORTANT: full path includes /logintest/ if that's how you're serving it
+            const response = await fetch("/logintest/events/createQR.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: text })
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                alert("Server error: " + data.error);
+                return;
+            }
+
+            let qrImg = document.getElementById("qr");
+            if (!qrImg) {
+                qrImg = document.createElement("img");
+                qrImg.id = "qr";
+                // just to see it clearly
+                qrImg.style.marginTop = "20px";
+                qrImg.style.border = "1px solid #000";
+                document.body.appendChild(qrImg);
+            }
+
+            qrImg.src = "data:image/png;base64," + data.qr_code;
+        }
+    </script>
+</head>
+<body>
+    <h1>Kashia Event Portal</h1>
+    <button onclick="createQR()">Create QR Code</button>
+</body>
+</html>
+

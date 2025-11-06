@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dashboard</title></head>
+<body>
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs %}
+      <ul style="color:red;">
+        {% for m in msgs %}
+          <li>{{ m }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <h2>Hello {{ username }}</h2>
+
+  <h3>Menu</h3>
+  <ol>
+    <li><a href="/event/new">Create New Event</a></li>
+    <li><a href="/event/list">List All Events</a></li>
+    <li><a href="/event/modify">Modify Event</a></li>
+    <li><a href="/event/addusers">Add Users to Event</a></li>
+    <li><a href="/event/qrcode">Create Event QR Code</a></li>
+    <li><a href="/profile/edit">Edit Personal Profile</a></li>
+  </ol>
+
+  <p><a href="{{ url_for('logout') }}">Log out</a></p>
+</body>
+</html>

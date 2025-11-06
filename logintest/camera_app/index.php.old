@@ -1,0 +1,112 @@
+<?php
+// index.php - Camera Control UI with carousel
+
+$photoPath = "/home/pi/dev/photos";
+
+// Get current folder from query (optional)
+$currentFolder = $_GET['folder'] ?? '';
+$currentFolder = trim($currentFolder, '/');
+$fullPath = $photoPath . ($currentFolder ? '/' . $currentFolder : '');
+
+// Gather images
+$images = [];
+if (is_dir($fullPath)) {
+    $dir = scandir($fullPath);
+    foreach ($dir as $file) {
+        if (preg_match('/\.(jpg|jpeg|png|gif)$/i', $file)) {
+            $images[] = $file;
+        }
+    }
+}
+
+// Sort images by time (oldest → newest)
+usort($images, function($a, $b) use ($fullPath) {
+    return filemtime("$fullPath/$a") <=> filemtime("$fullPath/$b");
+});
+
+// Default image: the newest one (last in the array)
+$defaultImage = count($images) ? end($images) : null;
+reset($images);
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Camera Control Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { margin-bottom: 10px; }
+        button { font-size: 18px; padding: 10px 20px; margin: 10px 0; }
+        #snapStatus { margin-left: 15px; color: green; }
+        #main-image { display: block; max-width: 100%; max-height: 70vh; margin-bottom: 15px; border: 2px solid #ccc; }
+        #carousel-container { display: flex; overflow-x: auto; gap: 8px; padding: 10px; border-top: 1px solid #ccc; }
+        #carousel-container img { height: 80px; cursor: pointer; border: 2px solid transparent; }
+        #carousel-container img.active { border-color: red; }
+    </style>
+    <script>
+        function showImage(imgElem) {
+            const main = document.getElementById('main-image');
+            main.src = imgElem.src;
+            // Remove active class from others
+            document.querySelectorAll('#carousel-container img').forEach(e => e.classList.remove('active'));
+            imgElem.classList.add('active');
+        }
+
+        function takeSnapshot() {
+            const folder = "<?php echo $currentFolder; ?>"; 
+            const status = document.getElementById('snapStatus');
+            status.textContent = "Taking snapshot...";
+
+            fetch("snapshot.php?folder=" + encodeURIComponent(folder), { cache: "no-store" })
+              .then(async res => {
+                  const raw = await res.text();
+                  let data = null;
+                  try { data = JSON.parse(raw); } catch (e) {}
+                  if (!data || !data.success) throw new Error((data && data.error) || ("Invalid response: " + raw.slice(0,200)));
+
+                  const file = data.file; 
+                  const relPath = file.includes('/') ? file : (folder ? (folder + "/" + file) : file);
+                  const src = "photo.php?file=" + encodeURIComponent(relPath) + "&t=" + Date.now();
+
+                  const car = document.getElementById('carousel-container');
+                  if (car) {
+                      const img = document.createElement('img');
+                      img.src = src;
+                      img.alt = file;
+                      img.onclick = () => showImage(img);
+                      car.appendChild(img); // newest at the right
+                      showImage(img);       // show immediately
+                  }
+
+                  status.textContent = "Snapshot saved: " + file;
+                  setTimeout(() => { status.textContent = ""; }, 2000);
+              })
+              .catch(err => {
+                  alert("Snapshot failed: " + err.message);
+                  status.textContent = "";
+              });
+        }
+    </script>
+</head>
+<body>
+    <h1>Camera Control Panel</h1>
+    <button onclick="takeSnapshot()">Snapshot</button><span id="snapStatus"></span>
+
+    <?php if ($defaultImage): ?>
+        <img id="main-image" src="photo.php?file=<?php echo urlencode(($currentFolder ? $currentFolder.'/' : '').$defaultImage); ?>" alt="">
+    <?php else: ?>
+        <p>No images found.</p>
+        <img id="main-image" style="display:none;" alt="">
+    <?php endif; ?>
+
+    <div id="carousel-container">
+        <?php foreach ($images as $img): ?>
+            <img 
+                src="photo.php?file=<?php echo urlencode(($currentFolder ? $currentFolder.'/' : '').$img); ?>" 
+                alt="<?php echo htmlspecialchars($img); ?>" 
+                onclick="showImage(this)"
+                <?php if ($img === $defaultImage) echo 'class="active"'; ?>
+            >
+        <?php endforeach; ?>
+    </div>
+</body>
+</html>

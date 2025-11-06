@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Photo Viewer</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #222;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+    header {
+        padding: 10px;
+        background: #333;
+        display: flex;
+        align-items: center;
+    }
+    header button {
+        margin-right: 10px;
+        padding: 5px 10px;
+        cursor: pointer;
+    }
+    main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    #mainImage {
+        max-height: 70%;
+        max-width: 100%;
+        object-fit: contain;
+        border: 3px solid white;
+        transition: opacity 0.3s;
+    }
+    #filename {
+        margin-top: 10px;
+        font-size: 18px;
+    }
+    footer {
+        padding: 10px;
+        background: #111;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    .thumb {
+        height: 80px;
+        margin-right: 5px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: transform 0.2s;
+    }
+    .thumb:hover {
+        transform: scale(1.1);
+    }
+    .thumb.active {
+        border-color: yellow;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <button onclick="goBack()">⬅ Back</button>
+    <h2 id="folderName">Photo Viewer</h2>
+</header>
+
+<main>
+    <img id="mainImage" src="" alt="">
+    <div id="filename"></div>
+</main>
+
+<footer id="thumbnails"></footer>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const folder = urlParams.get('folder');
+document.getElementById('folderName').textContent = folder;
+
+let images = [];
+let currentIndex = 0;
+let autoScrollInterval = null;
+
+// Fetch images dynamically
+fetch(`/photos/${folder}/`)
+.then(res => res.text())
+.then(html => {
+    let parser = new DOMParser();
+    let doc = parser.parseFromString(html, "text/html");
+    let links = [...doc.querySelectorAll("a")];
+    images = links
+        .map(a => a.getAttribute("href"))
+        .filter(href => href.match(/\.(jpg|jpeg|png|gif)$/i));
+
+    if(images.length > 0) {
+        loadImage(0);
+        startAutoScroll();
+    }
+});
+
+function loadImage(index) {
+    if(index < 0 || index >= images.length) return;
+    currentIndex = index;
+
+    const mainImage = document.getElementById('mainImage');
+    const filename = document.getElementById('filename');
+    const thumbContainer = document.getElementById('thumbnails');
+
+    // Fade effect
+    mainImage.style.opacity = 0;
+    setTimeout(() => {
+        mainImage.src = `/photos/${folder}/${images[index]}`;
+        mainImage.style.opacity = 1;
+        filename.textContent = images[index];
+    }, 150);
+
+    // Rebuild thumbnails
+    thumbContainer.innerHTML = "";
+    images.forEach((name, i) => {
+        let img = document.createElement('img');
+        img.dataset.src = `/photos/${folder}/${name}`;
+        img.className = "thumb" + (i === index ? " active" : "");
+        img.loading = "lazy"; // lazy load
+        img.onclick = () => {
+            loadImage(i);
+            resetAutoScroll();
+        };
+        thumbContainer.appendChild(img);
+    });
+
+    // Lazy load thumbnails
+    document.querySelectorAll('.thumb').forEach(t => {
+        t.src = t.dataset.src;
+    });
+}
+
+// Back button
+function goBack() {
+    window.location.href = "folders.html";
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+    if(e.key === "ArrowRight") {
+        loadImage((currentIndex + 1) % images.length);
+        resetAutoScroll();
+    } else if(e.key === "ArrowLeft") {
+        loadImage((currentIndex - 1 + images.length) % images.length);
+        resetAutoScroll();
+    }
+});
+
+// Auto-scroll carousel
+function startAutoScroll() {
+    if(autoScrollInterval) clearInterval(autoScrollInterval);
+    autoScrollInterval = setInterval(() => {
+        loadImage((currentIndex + 1) % images.length);
+    }, 5000); // change every 5 seconds
+}
+
+function resetAutoScroll() {
+    startAutoScroll();
+}
+</script>
+
+</body>
+</html>

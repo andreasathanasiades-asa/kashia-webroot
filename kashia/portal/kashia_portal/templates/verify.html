@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>Verify Account</title></head>
+<body>
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs %}
+      <ul style="color:red;">
+        {% for m in msgs %}
+          <li>{{ m }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <h2>Verify {{ username }}</h2>
+  <p>We sent you a 6-digit code. Enter it below to complete registration.</p>
+
+  <form method="POST" action="{{ url_for('verify_submit') }}">
+    <label>Verification code:</label><br>
+    <input type="text" name="code" required><br><br>
+
+    <button type="submit">Confirm</button>
+  </form>
+</body>
+</html>

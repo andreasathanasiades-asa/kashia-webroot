@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kashia Event Portal</title>
+    <script>
+        async function createQR() {
+            const text = prompt("Enter website URL for QR code:");
+            if (!text) return;
+
+            const response = await fetch("/events/createQR", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: text })
+            });
+
+            const data = await response.json();
+
+            // Replace old QR if it exists
+            let qrImg = document.getElementById("qr");
+            if (!qrImg) {
+                qrImg = document.createElement("img");
+                qrImg.id = "qr";
+                document.body.appendChild(qrImg);
+            }
+            qrImg.src = "data:image/png;base64," + data.qr_code;
+        }
+    </script>
+</head>
+<body>
+    <h1>Kashia Event Portal</h1>
+    <button onclick="createQR()">Create QR Code</button>
+</body>
+</html>
+

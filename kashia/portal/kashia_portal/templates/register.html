@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Register</title></head>
+<body>
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs %}
+      <ul style="color:red;">
+        {% for m in msgs %}
+          <li>{{ m }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <h2>Create Account</h2>
+  <form method="POST" action="{{ url_for('register_submit') }}">
+    <label>Username (unique):</label><br>
+    <input type="text" name="username" required><br><br>
+
+    <label>Password:</label><br>
+    <input type="password" name="password" minlength="6" required><br><br>
+
+    <label>Phone (with country code):</label><br>
+    <input type="text" name="phone" placeholder="+357..." required><br><br>
+
+    <label>Email:</label><br>
+    <input type="email" name="email" required><br><br>
+
+    <label>Send verification code via:</label><br>
+    <select name="channel">
+      <option value="whatsapp">WhatsApp</option>
+      <option value="email">Email</option>
+    </select><br><br>
+
+    <button type="submit">Register</button>
+  </form>
+
+  <p><a href="{{ url_for('index') }}">Back</a></p>
+</body>
+</html>
